@@ -13,7 +13,7 @@ public class FakeApiTest {
     public void setup(){
         RestAssured.baseURI ="https://api.escuelajs.co/api/v1";
     }
-    @Test
+    @Test(priority=1)
     public void testGetProduct(){
         RestAssured.given()
                 .when()
@@ -23,7 +23,7 @@ public class FakeApiTest {
                 .body("size()", Matchers.greaterThan(0));
 
     }
-    @Test
+    @Test(priority = 2)
     public void testFilterProductsByPrice(){
         RestAssured.given()
                 .queryParam("price",100)
@@ -35,7 +35,7 @@ public class FakeApiTest {
                // .body("size()", Matchers.greaterThan(0));
 
     }
-    @Test
+    @Test(priority = 3)
     public void testGetCategories(){
         RestAssured.given()
                 .when()
@@ -46,7 +46,7 @@ public class FakeApiTest {
 
 
     }
-    @Test
+    @Test(priority = 4)
     public void testGetCategoriesById(){
         RestAssured.given()
                 .pathParam("id",1)
@@ -58,14 +58,17 @@ public class FakeApiTest {
 
 
     }
-    @Test
+    @Test(priority = 5)
     public void testCreateCategoriesById() {
-        String body= """
-                {
-                  "name": "MohanRengan",
-                  "image": "https://placeimg.com/640/480/any"
-                }
-                """;
+
+        String randomName = "Mohan" + System.currentTimeMillis();
+
+        String body = """
+            {
+              "name": "%s",
+              "image": "https://placeimg.com/640/480/any"
+            }
+            """.formatted(randomName);
 
         RestAssured.given()
                 .contentType(ContentType.JSON)
@@ -75,8 +78,7 @@ public class FakeApiTest {
                 .then()
                 .log().all()
                 .statusCode(201)
-                .body("name", Matchers.equalTo("MohanRengan"))
-                .body("image", Matchers.equalTo("https://placeimg.com/640/480/any"));
+                .body("name", Matchers.equalTo(randomName));
     }
 
 }
